@@ -51,7 +51,7 @@ DynamixelData lirePositionEtVitesse(uint8_t id)
     dxl_serial.write(cmd, sizeof(cmd));
     dxl_serial.flush(); 
 
-    // 1. Aspiration de l'écho de ta résistance
+    
     unsigned long start_time = millis();
     int echo_count = 0;
     while (echo_count < (int)sizeof(cmd)) {
@@ -59,7 +59,7 @@ DynamixelData lirePositionEtVitesse(uint8_t id)
         if (millis() - start_time > 50) return data; 
     }
 
-    // 2. Lecture de la vraie réponse (10 octets attendus)
+    // Lecture (10 octets attendus)
     uint8_t response[10];
     int response_count = 0;
     start_time = millis();
@@ -206,7 +206,7 @@ void myTask(void *pvParameters)
             
             if (total_points < MAX_SAMPLES) {
                 for(int i = 0; i < 6; i++) {
-                    // On aspire la position ET la vitesse d'un coup !
+                    // On aspire la position ET la vitesse d'un coup 
                     DynamixelData data = lirePositionEtVitesse(moteurs_id[i]);
                     positions_enregistrees[total_points][i] = (data.position >= 0) ? data.position : 512;
                     vitesses_enregistrees[total_points][i]  = data.vitesse;
@@ -251,11 +251,11 @@ void myTask(void *pvParameters)
                         int vit_start = vitesses_enregistrees[play_index - 1][i];
                         int vit_end   = vitesses_enregistrees[play_index][i];
                         
-                        // Application de la courbe sur la position ET la vitesse !
+                        // Application de la courbe sur la position ET la vitesse 
                         int pos_interp = pos_start * (1.0 - mu2) + pos_end * mu2;
                         int vit_interp = vit_start * (1.0 - mu2) + vit_end * mu2;
 
-                        // Boost léger (+30) pour éviter que le moteur ne prenne du retard sur nos calculs
+                        
                         int vit_cible = constrain(vit_interp + 30, 20, 1023);
 
                         ax12a.moveSpeed(moteurs_id[i], pos_interp, vit_cible);
